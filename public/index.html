@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta content="Аналитика приёмов и нагрузки врачей" name="description"/>
+    <title>
+      Поликлиника | Рабочий стол
+    </title>
+    <link href="favicon.svg" rel="icon" type="image/svg+xml"/>
+    <link href="style.css" rel="stylesheet"/>
+    <script src="js/app.js" type="module">
+    </script>
+  </head>
+  <body>
+    <div id="auth-screen" class="auth-screen" hidden>
+      <section class="panel auth-card">
+        <div class="brand auth-brand"><img class="brand-icon" src="favicon.svg" alt=""><span><strong>Поликлиника</strong><small>Аналитическая система</small></span></div>
+        <h1 id="auth-title">Вход в систему</h1>
+        <p class="muted" id="auth-description">Введите свой логин и пароль.</p>
+        <form id="login-form" class="stack">
+          <label>Логин<input id="login" autocomplete="username" required maxlength="64"></label>
+          <label>Пароль<input id="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+          <button class="primary" type="submit">Войти</button>
+          <button class="secondary" type="button" id="open-register">Зарегистрироваться</button>
+        </form>
+        <form id="register-form" class="stack" hidden>
+          <label>ФИО<input id="register-name" required maxlength="120" autocomplete="name"></label>
+          <label>Логин<input id="register-login" required minlength="3" maxlength="64" autocomplete="username"></label>
+          <label>Пароль<input id="register-password" type="password" required maxlength="128" autocomplete="new-password"></label>
+          <label>Повторите пароль<input id="register-repeat" type="password" required maxlength="128" autocomplete="new-password"></label>
+          <button class="primary" type="submit">Отправить заявку</button>
+          <button class="secondary" type="button" id="back-login">Назад</button>
+        </form>
+        <p id="auth-notice" class="notice" role="status" hidden></p>
+        <form id="password-form" class="stack" hidden>
+          <label>Текущий пароль<input id="current" type="password" autocomplete="current-password" required maxlength="128"></label>
+          <label>Новый пароль<input id="new-password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+          <label>Повторите новый пароль<input id="repeat-password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+          <button class="primary" type="submit">Сохранить пароль</button>
+          <button class="secondary" id="password-cancel" type="button">Назад</button>
+        </form>
+        <p id="auth-error" class="error" role="alert" hidden></p>
+      </section>
+    </div>
+    <aside class="sidebar" hidden>
+      <a aria-label="Поликлиника, обзор" class="brand" href="#" id="brand-home">
+        <img alt="" class="brand-icon" height="40" src="favicon.svg" width="40"/>
+        <span>
+          <strong>
+            Поликлиника
+          </strong>
+          <small>Аналитическая система</small>
+        </span>
+      </a>
+      <div class="nav-caption">Рабочее пространство</div>
+      <nav aria-label="Разделы">
+        <a class="nav active" data-section="dashboard" href="#dashboard">
+          <svg viewBox="0 0 24 24">
+            <rect height="7" rx="1" width="7" x="3" y="3">
+            </rect>
+            <rect height="7" rx="1" width="7" x="14" y="3">
+            </rect>
+            <rect height="7" rx="1" width="7" x="3" y="14">
+            </rect>
+            <rect height="7" rx="1" width="7" x="14" y="14">
+            </rect>
+          </svg>
+          <span>Обзор</span>
+        </a>
+        <a class="nav" data-section="registry" href="#registry">
+          <svg viewBox="0 0 24 24">
+            <rect height="16" rx="2" width="18" x="3" y="4">
+            </rect>
+            <path d="M3 9h18M8 9v11M3 14h18">
+            </path>
+          </svg>
+          <span>Реестр приёмов</span>
+        </a>
+        <a class="nav" data-section="workload" href="#workload">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 20h18M5 16v-5M12 16V4M19 16V8">
+            </path>
+          </svg>
+          <span>Нагрузка врачей</span>
+        </a>
+        <a class="nav" data-section="accounts" href="#accounts" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 8h5M19.5 5.5v5"/></svg><span>Учётные записи</span></a>
+        <a class="nav" data-section="norms" href="#norms" hidden><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="white"/><circle cx="16" cy="12" r="2" fill="white"/><circle cx="10" cy="18" r="2" fill="white"/></svg><span>Настройки</span></a>
+      </nav>
+      <section class="account-panel" aria-label="Учётная запись">
+        <span id="account-login" class="muted"></span>
+        <button class="secondary" id="change-password">Сменить пароль</button>
+        <button class="secondary" id="logout">Выйти</button>
+      </section>
+      <section class="date-filter" aria-label="Период анализа">
+        <div class="date-heading">
+          <h2>Период анализа</h2>
+          <button class="link" id="reset-dates" type="button">Сбросить</button>
+        </div>
+        <div class="date-inputs">
+          <label>С <input id="from" type="date" required/></label>
+          <label>По <input id="to" type="date" required/></label>
+        </div>
+        <p id="date-error" class="date-error" role="alert" hidden></p>
+      </section>
+      <div class="sidefoot">
+        <span class="dot">
+        </span>
+        <span id="dbstatus" role="status">
+          Подключение…
+        </span>
+      </div>
+    </aside>
+    <main hidden>
+      <header class="top">
+        <div>
+          <div class="eyebrow">Поликлиника / Аналитика</div>
+          <h1 id="workspace-title">Рабочий стол</h1>
+          <p id="workspace-description">Посещаемость, ожидание и нагрузка персонала</p>
+        </div>
+        <div class="profile-summary" aria-live="polite">
+          <img id="profile-avatar" class="profile-avatar" src="assets/avatars/default.svg" alt="" width="52" height="52"/>
+          <div>
+            <strong id="profile-name"></strong>
+            <small id="profile-role">Главный врач</small>
+            <small id="profile-scope">Вся поликлиника</small>
+          </div>
+        </div>
+      </header>
+      <div class="error" hidden="" id="error" role="alert">
+      </div>
+      <div class="panel loading" id="loading" role="status">
+        Загрузка данных…
+      </div>
+      <div hidden="" id="content">
+        <section aria-label="Обзор показателей" class="page section-anchor" id="dashboard">
+          <h2 class="section-title">Обзор показателей</h2>
+          <div class="cards" id="cards">
+          </div>
+          <div class="chart-grid" id="overview-charts">
+            <article class="panel" id="comparison-panel">
+              <div class="section-head">
+                <h2>
+                  Сравнение показателей
+                </h2>
+              </div>
+              <div class="controls">
+                <label>
+                  Группировка
+                  <select id="group">
+                    <option value="department">
+                      По отделениям
+                    </option>
+                    <option value="doctor">
+                      По врачам
+                    </option>
+                  </select>
+                </label>
+                <label>
+                  Показатель
+                  <select id="metric">
+                    <option value="avg">
+                      Среднее ожидание
+                    </option>
+                    <option value="count">
+                      Количество приёмов
+                    </option>
+                    <option value="critical">
+                      Критические задержки
+                    </option>
+                  </select>
+                </label>
+              </div>
+              <div class="bars" id="bars">
+              </div>
+            </article>
+            <article class="panel">
+              <div class="section-head">
+                <h2>
+                  Динамика
+                </h2>
+              </div>
+              <div class="controls">
+                <label>
+                  Показатель
+                  <select id="trendmetric">
+                    <option value="avg">
+                      Среднее ожидание
+                    </option>
+                    <option value="count">
+                      Количество приёмов
+                    </option>
+                    <option value="critical">
+                      Критические задержки
+                    </option>
+                  </select>
+                </label>
+                <label>
+                  Группировка по времени
+                  <select id="period">
+                    <option value="month">
+                      Месяц
+                    </option>
+                    <option value="week">
+                      Неделя
+                    </option>
+                    <option value="day">
+                      День
+                    </option>
+                  </select>
+                </label>
+              </div>
+              <div class="line" id="line">
+              </div>
+              <p class="muted" id="trendnote">
+              </p>
+            </article>
+          </div>
+          <article class="panel distribution-panel">
+            <div class="section-head">
+              <h2>
+                Распределение ожидания
+              </h2>
+            </div>
+            <div id="distribution">
+            </div>
+          </article>
+        </section>
+        <section class="page section-anchor" id="registry">
+          <h2 class="section-title">
+            Реестр приёмов
+          </h2>
+          <article class="panel">
+            <div class="section-head">
+              <h2>
+                Журнал приёмов
+              </h2>
+              <button class="secondary" id="export-rows">
+                Экспорт CSV
+              </button>
+            </div>
+            <div class="controls registry-controls">
+              <label>Отделение
+                <select id="registry-department"></select>
+              </label>
+              <label>Врач
+                <select id="registry-doctor"></select>
+              </label>
+              <label>
+                Поиск
+                <input id="search" placeholder="ID, врач, отделение" type="search"/>
+              </label>
+              <label>
+                Ожидание
+                <select id="wait">
+                  <option value="all">
+                    Любое
+                  </option>
+                  <option value="normal">
+                    Менее 15 мин
+                  </option>
+                  <option value="above">
+                    15–19 мин
+                  </option>
+                  <option value="warning">
+                    20–29 мин
+                  </option>
+                  <option value="critical">
+                    От 30 мин
+                  </option>
+                </select>
+              </label>
+              <label>
+                Возраст
+                <select id="age">
+                  <option value="all">
+                    Любой
+                  </option>
+                  <option value="under">
+                    До 60 лет
+                  </option>
+                  <option value="senior">
+                    60 лет и старше
+                  </option>
+                </select>
+              </label>
+              <label>
+                Сортировка
+                <select id="sort">
+                  <option value="date-desc">
+                    Сначала новые
+                  </option>
+                  <option value="date-asc">
+                    Сначала старые
+                  </option>
+                  <option value="wait-desc">
+                    Ожидание: по убыванию
+                  </option>
+                  <option value="wait-asc">
+                    Ожидание: по возрастанию
+                  </option>
+                  <option value="id-asc">
+                    ID: по возрастанию
+                  </option>
+                </select>
+              </label>
+              <label>
+                Строк
+                <select id="pagesize">
+                  <option>
+                    10
+                  </option>
+                  <option selected="">
+                    20
+                  </option>
+                  <option>
+                    50
+                  </option>
+                </select>
+              </label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>
+                      ID
+                    </th>
+                    <th>
+                      Дата
+                    </th>
+                    <th>
+                      Отделение
+                    </th>
+                    <th>
+                      Врач
+                    </th>
+                    <th>
+                      Пациент
+                    </th>
+                    <th>
+                      Возраст
+                    </th>
+                    <th>
+                      Кабинет
+                    </th>
+                    <th>
+                      Ожидание, мин
+                    </th>
+                    <th>
+                      Статус
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="records">
+                </tbody>
+              </table>
+            </div>
+            <div class="pagination">
+              <span id="rowrange">
+              </span>
+              <div>
+                <button class="secondary" id="prev">
+                  ← Назад
+                </button>
+                <span id="pagenum">
+                </span>
+                <button class="secondary" id="next">
+                  Далее →
+                </button>
+              </div>
+            </div>
+          </article>
+        </section>
+        <section class="page section-anchor" id="workload">
+          <h2 class="section-title">
+            Нагрузка врачей
+          </h2>
+          <div class="cards" id="kcards">
+          </div>
+          <article class="panel" id="workload-comparison-panel">
+            <div class="section-head">
+              <h2>
+                Средняя нагрузка по врачам
+              </h2>
+            </div>
+            <div class="bars" id="kbars">
+            </div>
+            <p class="muted">Вертикальная отметка – плановая нагрузка врача.</p>
+            <div id="workload-norms" class="norm-grid"></div>
+          </article>
+          <article class="panel">
+            <div class="section-head">
+              <h2>
+                Журнал смен
+              </h2>
+              <button class="secondary" id="export-kpi">
+                Экспорт CSV
+              </button>
+            </div>
+            <div class="controls shift-controls">
+              <label>
+                Нагрузка
+                <select id="kstatus">
+                  <option value="all">
+                    Любая
+                  </option>
+                  <option value="normal">
+                    Норма
+                  </option>
+                  <option value="above">
+                    Выше плана
+                  </option>
+                  <option value="warning">
+                    Предупреждение
+                  </option>
+                  <option value="critical">
+                    Критическая
+                  </option>
+                </select>
+              </label>
+              <label>
+                Сортировка
+                <select id="ksort">
+                  <option value="date">
+                    Сначала новые
+                  </option>
+                  <option value="count">
+                    По нагрузке ↓
+                  </option>
+                </select>
+              </label>
+              <label>
+                Строк
+                <select id="ksize">
+                  <option>
+                    15
+                  </option>
+                  <option selected="">
+                    20
+                  </option>
+                  <option>
+                    50
+                  </option>
+                </select>
+              </label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>
+                      Дата
+                    </th>
+                    <th>
+                      Врач
+                    </th>
+                    <th>
+                      Специальность
+                    </th>
+                    <th>
+                      Пациентов за смену
+                    </th>
+                    <th>План</th>
+                    <th>
+                      Статус
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="krecords">
+                </tbody>
+              </table>
+            </div>
+            <div class="pagination">
+              <span id="krowrange">
+              </span>
+              <div>
+                <button class="secondary" id="kprev">
+                  ← Назад
+                </button>
+                <span id="kpagenum">
+                </span>
+                <button class="secondary" id="knext">
+                  Далее →
+                </button>
+              </div>
+            </div>
+          </article>
+        </section>
+      </div>
+      <div id="admin-content" hidden>
+        <section class="page section-anchor" id="accounts">
+          <h2 class="section-title">Учётные записи и заявки</h2>
+          <article class="panel">
+            <div class="section-head"><h2>Пользователи системы <span id="pending-count" class="status warning" hidden></span></h2><div class="row-actions"><button class="secondary" id="refresh-users">Обновить</button><button class="primary" id="add-user">Добавить пользователя</button></div></div>
+            <div class="table-wrap"><table><thead><tr><th>ФИО</th><th>Логин</th><th>Роль</th><th>Область доступа</th><th>Статус</th><th></th></tr></thead><tbody id="users"></tbody></table></div>
+          </article>
+          <article class="panel" id="user-editor" hidden>
+            <div class="section-head"><h2 id="user-editor-title">Новый пользователь</h2></div>
+            <form id="user-form" class="admin-form">
+              <label>ФИО<input id="user-name" maxlength="120" required></label>
+              <label>Логин<input id="user-login" maxlength="64" minlength="3" pattern="[a-zA-Z0-9_.\-]+" required></label>
+              <label>Роль<select id="user-role" required></select></label>
+              <label id="user-department-label" hidden>Отделение<select id="user-department"></select></label>
+              <label id="user-doctor-label" hidden>Врач<select id="user-doctor"></select></label>
+              <label id="user-password-label">Временный пароль<input id="user-password" type="password" autocomplete="new-password" minlength="12" maxlength="128"></label>
+              <label>Решение<select id="user-active"><option value="approved">Выдать доступ</option><option value="blocked">Заблокировать</option><option value="rejected">Отклонить заявку</option></select></label>
+              <div class="form-actions"><button class="primary" type="submit">Сохранить</button><button class="secondary" type="button" id="cancel-user">Отмена</button></div>
+            </form>
+            <p class="muted">При выдаче или сбросе пароля пользователь должен сменить его после входа.</p>
+          </article>
+          <p id="user-message" role="status" class="notice" hidden></p>
+        </section>
+        <section class="page section-anchor" id="norms">
+          <h2 class="section-title">Настройки системы</h2>
+          <article class="panel">
+            <h2>Параметры аналитики и доступа</h2>
+            <form id="settings-form" class="settings-form">
+              <h3>Ожидание приёма, мин</h3>
+              <div class="admin-form"><label>Выше нормы, от<input name="wait_normal" type="number" min="1" max="1440" required></label>
+              <label>Предупреждение, от<input name="wait_warning" type="number" min="1" max="1440" required></label>
+              <label>Критическая задержка, от<input name="wait_critical" type="number" min="1" max="1440" required></label></div>
+              <h3>Фильтры и отображение</h3>
+              <div class="admin-form"><label>Старшая возрастная группа, от лет<input name="senior_age" type="number" min="1" max="120" required></label>
+              <label>Строк приёмов по умолчанию<input name="registry_page_size" type="number" min="5" max="200" required></label>
+              <label>Строк смен по умолчанию<input name="shift_page_size" type="number" min="5" max="200" required></label>
+              <label>Группировка динамики<select name="default_period"><option value="day">День</option><option value="week">Неделя</option><option value="month">Месяц</option></select></label>
+              <label>Обновление данных, сек<input name="refresh_seconds" type="number" min="10" max="300" required></label></div>
+              <h3>Параметры авторизации</h3>
+              <div class="admin-form"><label>Длительность нового сеанса, ч<input name="session_hours" type="number" min="1" max="24" required></label>
+              <label>Попыток входа за интервал<input name="login_limit" type="number" min="3" max="30" required></label>
+              <label>Интервал ограничения, мин<input name="login_window_minutes" type="number" min="1" max="60" required></label>
+              <label>Минимальная длина нового пароля<input name="password_min" type="number" min="12" max="64" required></label></div>
+              <div class="form-actions"><button class="primary" type="submit">Сохранить параметры</button></div>
+            </form>
+            <p id="settings-message" class="notice" role="status" hidden></p>
+          </article>
+          <article class="panel">
+            <div class="section-head"><h2>Нормативы нагрузки по отделениям</h2></div>
+            <p class="muted">Количество пациентов за смену. Нормативы применяются ко всем врачам отделения без индивидуальных настроек.</p>
+            <div class="table-wrap norm-table"><table><thead><tr><th>Отделение</th><th>План</th><th>Предупреждение</th><th>Критично</th><th></th></tr></thead><tbody id="department-norms"></tbody></table></div>
+          </article>
+          <article class="panel">
+            <div class="section-head"><h2>Индивидуальные нормативы врачей</h2></div>
+            <p class="muted">Индивидуальный норматив имеет приоритет над нормативом отделения.</p>
+            <div class="table-wrap norm-table"><table><thead><tr><th>Врач</th><th>Источник</th><th>План</th><th>Предупреждение</th><th>Критично</th><th></th></tr></thead><tbody id="doctor-norms"></tbody></table></div>
+          </article>
+          <p id="norm-message" role="status" class="notice" hidden></p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
